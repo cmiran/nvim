@@ -36,8 +36,7 @@ return {
               return require("noice").api.status.command.get()
             end,
             cond = function()
-              return package.loaded["noice"]
-                and require("noice").api.status.command.has()
+              return package.loaded["noice"] and require("noice").api.status.command.has()
             end,
             color = util.fg("Statement"),
           },

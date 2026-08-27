@@ -5,11 +5,7 @@ local M = {}
 ---@param rhs any
 ---@param opts table
 function M.keymap(mode, lhs, rhs, opts)
-  opts = vim.tbl_extend(
-    "keep",
-    opts or {},
-    { noremap = true, nowait = true, silent = true }
-  )
+  opts = vim.tbl_extend("keep", opts or {}, { noremap = true, nowait = true, silent = true })
   vim.keymap.set(mode, lhs, rhs, opts)
 end
 
@@ -174,6 +170,25 @@ function M.debounce(name, fn, delay)
     M.timers[name] = nil
     fn()
   end, delay)
+end
+
+---@param lines string[]
+---@param ratio number
+---@return number
+function M.height_for_content(lines, ratio)
+  local height = 0
+  local width = vim.api.nvim_win_get_width(0)
+
+  for _, content in ipairs(lines) do
+    local length = string.len(content)
+    if length > 0 then
+      height = height + math.ceil(string.len(content) / math.floor(width * ratio))
+    else
+      height = height + 1
+    end
+  end
+
+  return height
 end
 
 return M

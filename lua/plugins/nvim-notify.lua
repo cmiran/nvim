@@ -1,18 +1,10 @@
+local U = require("util")
+
 local function get_notification_height(win)
   local buf = vim.api.nvim_win_get_buf(win)
-  local height = 0
+  local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
 
-  for _, content in ipairs(vim.api.nvim_buf_get_lines(buf, 0, -1, false)) do
-    local length = string.len(content)
-    if length > 0 then
-      height = height
-        + math.ceil(string.len(content) / math.floor(vim.o.columns * 0.42))
-    else
-      height = height + 1
-    end
-  end
-
-  return height
+  return U.height_for_content(lines, 0.42)
 end
 
 return {
@@ -39,6 +31,8 @@ return {
     max_width = math.floor(vim.o.columns * 0.42),
     minimum_width = 5,
     on_open = function(win)
+      local U = require("util")
+
       if vim.api.nvim_win_is_valid(win) then
         vim.wo[win].wrap = true
         vim.api.nvim_win_set_config(win, {

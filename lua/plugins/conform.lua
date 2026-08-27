@@ -20,10 +20,12 @@ return {
       lua = { "stylua", lsp_format = "prefer" },
       go = { "goimports", "gofmt", "gofumpt", lsp_format = "last" },
       json = { "prettier", "yq", lsp_format = "fallback" },
+      protobuf = { "buf", lsp_format = "fallback" },
       tf = { "terraform_fmt", lsp_format = "fallback" },
       typescript = { "prettier", lsp_format = "fallback" },
       typescriptreact = { "prettier", lsp_format = "fallback" },
       yaml = { "prettier", "yamlfmt", lsp_format = "fallback" },
+      ["*"] = { "trim_whitespace" },
     },
     format_on_save = function(bufnr)
       -- Disable with a global or buffer-local variable

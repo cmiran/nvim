@@ -1,4 +1,5 @@
 local M = {}
+local U = require("util")
 
 ---@param count integer
 ---@param severity string | nil
@@ -56,11 +57,10 @@ end, { desc = "Restart LSP for the current buffer" })
 ---@param client vim.lsp.Client
 ---@param msg string[]
 local function format_client(client, msg)
-  msg[#msg + 1] =
-      string.format("  %s (ID: %d)", client.name, client.id)
+  msg[#msg + 1] = string.format("  %s (ID: %d)", client.name, client.id)
   msg[#msg + 1] = "    Root: " .. (client.config.root_dir or "N/A")
   msg[#msg + 1] = "    Filetypes: "
-      .. table.concat(client.config.filetypes or {}, ", ")
+    .. table.concat(client.config.filetypes or {}, ", ")
 
   local caps = client.server_capabilities
   if not caps then
@@ -123,7 +123,9 @@ function M.lsp_status()
 
   if #buf_clients > 0 then
     msg[#msg + 1] = "Buffer " .. bufnr .. " (" .. #buf_clients .. "):"
-    msg[#msg + 1] = "─────────────────────────────────"
+    msg[#msg + 1] =
+      "─────────────────────────────────"
+
     for _, client in ipairs(buf_clients) do
       format_client(client, msg)
     end
@@ -131,13 +133,25 @@ function M.lsp_status()
 
   if #other_clients > 0 then
     msg[#msg + 1] = "Other (" .. #other_clients .. "):"
-    msg[#msg + 1] = "─────────────────────────────────"
+    msg[#msg + 1] =
+      "─────────────────────────────────"
     for _, client in ipairs(other_clients) do
       format_client(client, msg)
     end
   end
 
-  vim.notify(table.concat(msg, "\n"), vim.log.levels.INFO)
+  Snacks.win({
+    text = msg,
+    width = 0.6,
+    height = function(win)
+      local max_height = vim.api.nvim_win_get_height(0) * 0.6
+      return math.floor(U.height_for_content(msg, 1), max_height)
+    end,
+    wo = {
+      wrap = true,
+      signcolumn = "no",
+    },
+  })
 end
 
 vim.api.nvim_create_user_command(
@@ -166,24 +180,24 @@ function M.check_lsp_capabilities()
     end
 
     local capability_list = {
-      { "Completion",                caps.completionProvider },
-      { "Hover",                     caps.hoverProvider },
-      { "Signature Help",            caps.signatureHelpProvider },
-      { "Go to Definition",          caps.definitionProvider },
-      { "Go to Declaration",         caps.declarationProvider },
-      { "Go to Implementation",      caps.implementationProvider },
-      { "Go to Type Definition",     caps.typeDefinitionProvider },
-      { "Find References",           caps.referencesProvider },
-      { "Document Highlight",        caps.documentHighlightProvider },
-      { "Document Symbol",           caps.documentSymbolProvider },
-      { "Workspace Symbol",          caps.workspaceSymbolProvider },
-      { "Code Action",               caps.codeActionProvider },
-      { "Code Lens",                 caps.codeLensProvider },
-      { "Document Formatting",       caps.documentFormattingProvider },
+      { "Completion", caps.completionProvider },
+      { "Hover", caps.hoverProvider },
+      { "Signature Help", caps.signatureHelpProvider },
+      { "Go to Definition", caps.definitionProvider },
+      { "Go to Declaration", caps.declarationProvider },
+      { "Go to Implementation", caps.implementationProvider },
+      { "Go to Type Definition", caps.typeDefinitionProvider },
+      { "Find References", caps.referencesProvider },
+      { "Document Highlight", caps.documentHighlightProvider },
+      { "Document Symbol", caps.documentSymbolProvider },
+      { "Workspace Symbol", caps.workspaceSymbolProvider },
+      { "Code Action", caps.codeActionProvider },
+      { "Code Lens", caps.codeLensProvider },
+      { "Document Formatting", caps.documentFormattingProvider },
       { "Document Range Formatting", caps.documentRangeFormattingProvider },
-      { "Rename",                    caps.renameProvider },
-      { "Folding Range",             caps.foldingRangeProvider },
-      { "Selection Range",           caps.selectionRangeProvider },
+      { "Rename", caps.renameProvider },
+      { "Folding Range", caps.foldingRangeProvider },
+      { "Selection Range", caps.selectionRangeProvider },
     }
 
     for _, cap in ipairs(capability_list) do

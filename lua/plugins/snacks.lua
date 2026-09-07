@@ -9,6 +9,8 @@ return {
     -- notify = { enabled = true },
     notifier = {
       enabled = true,
+      gap = 1,
+      style = "minimal",
     },
     styles = {
       lazygit = {
